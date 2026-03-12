@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assignment 1 — Login & Pythagorean Checker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f5f5f3;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1a1a1a;
+  }
+ 
+  .card {
+    background: #fff;
+    width: 420px;
+    padding: 48px 40px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 8px 32px rgba(0,0,0,0.06);
+  }
+ 
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+ 
+  .logo-dot { width: 8px; height: 8px; background: #1a1a1a; border-radius: 50%; }
+ 
+  .logo-text {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #888;
+  }
+ 
+  h2 { font-size: 22px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.3px; }
+ 
+  .subtitle { font-size: 13px; color: #888; margin-bottom: 32px; }
+ 
+  .attempts { display: flex; gap: 5px; margin-bottom: 28px; }
+ 
+  .attempt-pip {
+    width: 24px; height: 3px;
+    background: #e8e8e8;
+    border-radius: 2px;
+    transition: background 0.3s;
+  }
+ 
+  .attempt-pip.active { background: #1a1a1a; }
+  .attempt-pip.used   { background: #e5484d; }
+ 
+  .field { margin-bottom: 16px; }
+ 
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #555;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+ 
+  input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid #e8e8e8;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: #1a1a1a;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+ 
+  input:focus { border-color: #1a1a1a; }
+  input.err   { border-color: #e5484d; }
+  input.ok    { border-color: #30a46c; }
+ 
+  .hint { font-size: 11px; color: #aaa; margin-top: 5px; }
+ 
+  .btn {
+    width: 100%;
+    padding: 12px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.15s;
+  }
+ 
+  .btn:hover  { background: #333; }
+  .btn:active { background: #000; }
+ 
+  .msg {
+    display: none;
+    font-size: 12.5px;
+    padding: 10px 12px;
+    border-radius: 5px;
+    margin-top: 14px;
+    line-height: 1.6;
+  }
+ 
+  .msg.show { display: block; }
+  .msg.err  { background: #fff5f5; color: #c0392b; border: 1px solid #ffd7d7; }
+  .msg.suc  { background: #f0faf5; color: #1d7a4e; border: 1px solid #c3e9d4; }
+ 
+  .screen { display: none; }
+  .screen.active { display: block; }
+ 
+  .welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 28px;
+  }
+ 
+  .welcome-name { font-size: 14px; font-weight: 500; }
+  .welcome-name span { color: #888; font-weight: 400; }
+ 
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: #30a46c;
+    background: #f0faf5;
+    border: 1px solid #c3e9d4;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+ 
+  .num-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .num-row .field { margin-bottom: 0; }
+ 
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+ 
+  .result {
+    display: none;
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 6px;
+    text-align: center;
+    animation: fadeIn 0.2s ease;
+  }
+ 
+  .result.show { display: block; }
+  .result.yes  { background: #f0faf5; border: 1px solid #c3e9d4; }
+  .result.no   { background: #fff5f5; border: 1px solid #ffd7d7; }
+ 
+  .result .equation {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    color: #444;
+    margin-bottom: 4px;
+  }
+ 
+  .result .working {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 12px;
+  }
+ 
+  .result .verdict { font-size: 14px; font-weight: 600; }
+  .result.yes .verdict { color: #1d7a4e; }
+  .result.no  .verdict { color: #c0392b; }
+ 
+  .reset-link {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+    font-size: 12px;
+    color: #aaa;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+ 
+  .reset-link:hover { color: #555; }
+ 
+  .logout-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: #888;
+    background: none;
+    border: 1.5px solid #e8e8e8;
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+ 
+  .logout-btn:hover { border-color: #e5484d; color: #c0392b; }
+ 
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+ 
+<div class="card">
+ 
+  <!-- LOGIN -->
+  <div class="screen active" id="loginScreen">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      <div class="logo-text">SQA Technology — Assignment 1</div>
+    </div>
+ 
+    <h2>Sign in</h2>
+    <p class="subtitle">Enter your credentials to continue</p>
+ 
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="e.g. JSMITH" maxlength="20" autocomplete="off">
+      <div class="hint">Exactly 6 alphabetic characters</div>
+    </div>
+ 
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Your password" autocomplete="off">
+      <div class="hint">Must contain SWUSTCST</div>
+    </div>
+ 
+    <button class="btn" onclick="attemptLogin()">Continue</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+ 
+ 
+ 
+  <!-- CHECKER -->
+  <div class="screen" id="checkerScreen">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      <div class="logo-text">SQA Technology — Assignment 1</div>
+    </div>
+ 
+    <div class="welcome">
+      <div class="welcome-name"><span>Logged in as </span><span id="welcomeName"></span></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="badge">Authenticated</div>
+        <button class="logout-btn" onclick="logout()">Log out</button>
+      </div>
+    </div>
+ 
+    <h2>Pythagorean Checker</h2>
+    <p class="subtitle" style="margin-bottom:24px">Enter three positive integers to check</p>
+ 
+    <div class="num-row">
+      <div class="field">
+        <label>A</label>
+        <input type="text" id="numA" placeholder="3">
+      </div>
+      <div class="field">
+        <label>B</label>
+        <input type="text" id="numB" placeholder="4">
+      </div>
+      <div class="field">
+        <label>C</label>
+        <input type="text" id="numC" placeholder="5">
+      </div>
+    </div>
+ 
+    <button class="btn" onclick="checkPythagorean()" style="margin-top:16px">Check</button>
+    <div class="msg" id="checkMsg"></div>
+ 
+    <div class="result" id="resultBox">
+      <div class="equation" id="equationDisplay"></div>
+      <div class="working"  id="workingDisplay"></div>
+      <div class="verdict"  id="verdictDisplay"></div>
+    </div>
+ 
+    <span class="reset-link" onclick="resetChecker()">Check another set</span>
+  </div>
+ 
+</div>
+ 
+<script>
+  function logout() {
+    attempts = 0;
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("loginMsg").className = "msg";
+    resetChecker();
+    switchScreen("loginScreen");
+  }
+ 
+  function isValidUsername(u) { return u.length === 6 && /^[a-zA-Z]+$/.test(u); }
+  function isValidPassword(p) { return p.includes("SWUSTCST"); }
+ 
+  function attemptLogin() {
+    const u   = document.getElementById("username").value.trim();
+    const p   = document.getElementById("password").value;
+    const uEl = document.getElementById("username");
+    const pEl = document.getElementById("password");
+    const msg = document.getElementById("loginMsg");
+ 
+    uEl.className = ""; pEl.className = "";
+ 
+    const uOk = isValidUsername(u);
+    const pOk = isValidPassword(p);
+ 
+    if (uOk && pOk) {
+      uEl.className = "ok"; pEl.className = "ok";
+      showMsg(msg, "suc", "Login successful. Loading…");
+      setTimeout(() => {
+        document.getElementById("welcomeName").textContent = u;
+        switchScreen("checkerScreen");
+      }, 600);
+    } else {
+      uEl.className = uOk ? "" : "err";
+      pEl.className = pOk ? "" : "err";
+      const errors = [];
+      if (!uOk) errors.push("Username must be exactly 6 alphabetic letters.");
+      if (!pOk) errors.push("Password must contain 'SWUSTCST'.");
+      showMsg(msg, "err", errors.join(" "));
+    }
+  }
+ 
+  function checkPythagorean() {
+    const msg     = document.getElementById("checkMsg");
+    const box     = document.getElementById("resultBox");
+    const rawVals = ["numA","numB","numC"].map(id => document.getElementById(id).value.trim());
+ 
+    msg.className = "msg"; box.className = "result";
+ 
+    // Check for empty fields
+    if (rawVals.some(v => v === "")) {
+      showMsg(msg, "err", "Please fill in all three fields.");
+      return;
+    }
+ 
+    // Check for letters, decimals, or symbols (only digits allowed)
+    if (rawVals.some(v => !/^\d+$/.test(v))) {
+      showMsg(msg, "err", "Only positive whole numbers are allowed. No letters, decimals, or symbols.");
+      return;
+    }
+ 
+    const vals = rawVals.map(v => Number(v));
+ 
+    // Check for zero
+    if (vals.some(v => v === 0)) {
+      showMsg(msg, "err", "Numbers must be greater than zero.");
+      return;
+    }
+ 
+    const [s1, s2, s3] = [...vals].sort((a, b) => a - b);
+    const lhs = s1**2 + s2**2, rhs = s3**2;
+    const ok  = lhs === rhs;
+ 
+    document.getElementById("equationDisplay").textContent = `${s1}² + ${s2}² = ${s3}²`;
+    document.getElementById("workingDisplay").textContent  = `${s1*s1} + ${s2*s2} = ${s3*s3}  →  ${lhs} ${ok ? "=" : "≠"} ${rhs}`;
+    document.getElementById("verdictDisplay").textContent  = ok ? "✓ Pythagorean triple" : "✗ Not a Pythagorean triple";
+ 
+    box.className = "result show " + (ok ? "yes" : "no");
+  }
+ 
+  function resetChecker() {
+    ["numA","numB","numC"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("resultBox").className = "result";
+    document.getElementById("checkMsg").className  = "msg";
+    document.getElementById("numA").focus();
+  }
+ 
+  function switchScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+ 
+  function showMsg(el, type, text) {
+    el.className = "msg show " + type;
+    el.textContent = text;
+  }
+ 
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    if (document.getElementById("loginScreen").classList.contains("active"))   attemptLogin();
+    if (document.getElementById("checkerScreen").classList.contains("active")) checkPythagorean();
+  });
+</script>
+ 
+</body>
+</html>
